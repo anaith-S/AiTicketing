@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Clock, ShieldAlert, Sparkles, UserCheck } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Clock, ShieldAlert, Sparkles, UserCheck, Zap } from 'lucide-react'
 import { assignTicket, getTicketById, updateTicketStatus } from '../../services/ticketService.js'
 import { getRecommendation } from '../../services/aiService.js'
 import ConversationThread from '../../components/tickets/ConversationThread.jsx'
 import AIRecommendationPanel from '../../components/tickets/AIRecommendationPanel.jsx'
 import LoadingSpinner from '../../components/common/LoadingSpinner.jsx'
 import { useAuth } from '../../hooks/useAuth.js'
-import { PRIORITY_COLORS, STATUS_COLORS, STATUS_LABELS, TICKET_STATUS } from '../../utils/constants.js'
+import { STATUS_LABELS, TICKET_STATUS } from '../../utils/constants.js'
 import { formatDate } from '../../utils/formatters.js'
 
 export default function AgentTicketDetail() {
@@ -52,14 +52,14 @@ export default function AgentTicketDetail() {
     if (updatedRec) setRecommendation(updatedRec)
   }
 
-  if (loading) return <LoadingSpinner className="py-16" />
+  if (loading) return <LoadingSpinner className="py-20" />
 
   if (!ticket) {
     return (
-      <div className="p-8 text-center bg-slate-900 border border-slate-800 rounded-2xl">
-        <h2 className="text-sm font-bold text-slate-200">Ticket Not Found</h2>
-        <Link to="/agent/tickets" className="text-xs text-indigo-400 hover:underline mt-2 inline-block">
-          &larr; Back to Queue
+      <div className="p-12 text-center bg-white border border-[#e4ebe4] rounded-3xl shadow-ordixa space-y-3">
+        <h2 className="text-base font-extrabold text-slate-900">Ticket Not Found</h2>
+        <Link to="/agent/tickets" className="text-xs font-bold text-[#28b423] hover:underline block">
+          &larr; Back to Agent Work Queue
         </Link>
       </div>
     )
@@ -67,51 +67,57 @@ export default function AgentTicketDetail() {
 
   return (
     <div className="space-y-6">
-      {/* Top nav */}
+      {/* Top Bar */}
       <div className="flex items-center justify-between">
-        <Link to="/agent/tickets" className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors font-medium">
-          <ArrowLeft size={14} /> Back to Agent Workspace
+        <Link to="/agent/tickets" className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 font-extrabold transition-colors">
+          <ArrowLeft size={15} /> Back to Agent Workspace
         </Link>
 
-        {/* Quick Self-Assign button */}
-        {ticket.assignedAgentId !== user?.uid && (
-          <button
-            onClick={handleSelfAssign}
-            className="px-3 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/40 text-indigo-200 text-xs font-semibold flex items-center gap-1.5"
+        <div className="flex items-center gap-2">
+          <Link
+            to={`/agent/tickets/${ticketId}/info`}
+            className="px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-800 hover:bg-[#f2f4f2] text-xs font-extrabold shadow-sm flex items-center gap-1.5 transition-all"
           >
-            <UserCheck size={14} /> Claim / Assign to Me
-          </button>
-        )}
+            <span>View Full Ticket Info</span>
+          </Link>
+
+          {ticket.assignedAgentId !== user?.uid && (
+            <button
+              onClick={handleSelfAssign}
+              className="px-4 py-2 rounded-full bg-[#28b423] hover:bg-[#229e1e] text-white text-xs font-extrabold shadow-ordixa-green flex items-center gap-1.5 transition-all"
+            >
+              <UserCheck size={14} /> Claim Ticket
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Column */}
+        {/* Main Details */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Header Card */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div className="bg-white border border-[#e4ebe4] rounded-3xl p-6 shadow-ordixa space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs text-slate-400 bg-slate-800 px-2.5 py-1 rounded border border-slate-700">
+                <span className="font-mono text-xs font-bold text-slate-700 bg-[#f2f4f2] px-3 py-1 rounded-full">
                   #{ticket.id}
                 </span>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800">
+                <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#e9f8e8] text-[#1b8018] border border-[#bdf0bb]">
                   {ticket.category}
                 </span>
-                <span className="text-xs text-slate-400 font-semibold">• {ticket.customerType || 'Free'} Tier</span>
+                <span className="text-xs text-slate-500 font-medium">• {ticket.customerType || 'Free'} Plan</span>
               </div>
 
-              {/* Status Select dropdown & Priority pill */}
               <div className="flex items-center gap-2">
-                <span className={`text-xs font-extrabold uppercase px-2.5 py-1 rounded-md border ${PRIORITY_COLORS[ticket.priority]}`}>
+                <span className="text-xs font-black uppercase px-3 py-1 rounded-full bg-slate-100 text-slate-800 border border-slate-200">
                   {ticket.priority?.toUpperCase()}
                 </span>
                 <select
                   value={ticket.status}
                   onChange={handleStatusChange}
-                  className={`text-xs font-bold uppercase rounded-xl px-3 py-1.5 border focus:outline-none ${STATUS_COLORS[ticket.status]}`}
+                  className="text-xs font-extrabold uppercase rounded-full px-3.5 py-1.5 border border-slate-200 bg-[#f2f4f2] text-slate-900 focus:outline-none cursor-pointer"
                 >
                   {Object.values(TICKET_STATUS).map((s) => (
-                    <option key={s} value={s} className="bg-slate-900 text-white capitalize">
+                    <option key={s} value={s} className="capitalize">
                       {STATUS_LABELS[s] || s}
                     </option>
                   ))}
@@ -120,27 +126,26 @@ export default function AgentTicketDetail() {
             </div>
 
             <div>
-              <h1 className="text-lg font-bold text-white leading-snug">{ticket.subject}</h1>
-              <p className="text-xs text-slate-300 mt-2 leading-relaxed whitespace-pre-wrap bg-slate-950 p-4 rounded-xl border border-slate-800">
+              <h1 className="text-xl font-black text-slate-900 leading-snug">{ticket.subject}</h1>
+              <div className="mt-3 text-xs text-slate-700 font-medium leading-relaxed whitespace-pre-wrap bg-[#f2f4f2] p-4 rounded-2xl border border-slate-200">
                 {ticket.description}
-              </p>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between text-xs text-slate-400 pt-1">
+            <div className="flex flex-wrap items-center justify-between text-xs text-slate-500 pt-1 font-medium">
               <div>
-                Customer: <strong className="text-slate-200">{ticket.customerName || ticket.customerEmail}</strong> ({ticket.customerEmail})
+                Requester: <strong className="text-slate-900 font-extrabold">{ticket.customerName || ticket.customerEmail}</strong> ({ticket.customerEmail})
               </div>
-              <div className="font-mono text-[11px]">
+              <div className="font-mono text-[11px] text-slate-400">
                 Created {formatDate(ticket.createdAt)}
               </div>
             </div>
           </div>
 
-          {/* Conversation Stream with Internal Notes enabled */}
           <ConversationThread ticketId={ticket.id} allowInternalNotes={true} initialReply={replyDraft} />
         </div>
 
-        {/* Right AI Panel Column */}
+        {/* AI Recommendations */}
         <div className="space-y-4">
           <AIRecommendationPanel
             recommendation={recommendation}

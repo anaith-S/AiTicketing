@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Inbox } from 'lucide-react'
+import { Inbox, Zap } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth.js'
 import { listTickets } from '../../services/ticketService.js'
 import TicketFilters from '../../components/tickets/TicketFilters.jsx'
@@ -35,13 +35,20 @@ export default function AssignedTickets() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-          <Inbox className="text-indigo-400" size={22} /> Assigned Support Queue
-        </h1>
-        <p className="text-xs text-slate-400 mt-1">
-          Review tickets assigned to you or unassigned incoming customer requests.
-        </p>
+      {/* Banner */}
+      <div className="bg-white border border-[#e4ebe4] rounded-3xl p-6 shadow-ordixa flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e9f8e8] text-[#1b8018] text-xs font-extrabold mb-1">
+            <Zap size={14} className="fill-[#1b8018]" />
+            <span>Agent Work Queue</span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+            Assigned Ticket Queue
+          </h1>
+          <p className="text-xs text-slate-500 font-medium">
+            Manage ticket responses, evaluate AI recommendations, and update status.
+          </p>
+        </div>
       </div>
 
       <TicketFilters filters={filters} onChange={(f) => { setFilters(f); setPage(1) }} />

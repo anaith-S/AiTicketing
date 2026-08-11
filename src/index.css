@@ -2,6 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-slate-950 text-slate-100 font-sans antialiased;
+@layer base {
+  body {
+    @apply bg-[#f2f4f2] text-slate-800 font-sans antialiased selection:bg-[#28b423]/20 selection:text-[#1b8018];
+  }
+}
+
+/* Custom Scrollbars for Ordixa UI */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Dark sidebar scrollbar */
+.dark-scrollbar::-webkit-scrollbar-thumb {
+  background: #2b332b;
+}
+
+.dark-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #3c473c;
+}
+
+.ordixa-glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
 }

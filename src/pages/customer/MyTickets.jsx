@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { PlusCircle, Ticket } from 'lucide-react'
+import { PlusCircle, Ticket, Zap } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth.js'
 import { listTickets } from '../../services/ticketService.js'
 import TicketFilters from '../../components/tickets/TicketFilters.jsx'
@@ -36,19 +36,26 @@ export default function MyTickets() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      {/* Banner */}
+      <div className="bg-white border border-[#e4ebe4] rounded-3xl p-6 shadow-ordixa flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-            <Ticket className="text-indigo-400" size={22} /> My Support Tickets
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e9f8e8] text-[#1b8018] text-xs font-extrabold mb-1">
+            <Zap size={14} className="fill-[#1b8018]" />
+            <span>Support Request History</span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+            My Support Tickets
           </h1>
-          <p className="text-xs text-slate-400 mt-1">View and manage your active and past support requests.</p>
+          <p className="text-xs text-slate-500 font-medium">
+            Review status updates, agent responses, and ticket resolution history.
+          </p>
         </div>
 
         <Link
           to="/customer/tickets/new"
-          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/20 flex items-center gap-2 transition-all"
+          className="px-5 py-3 rounded-full bg-[#28b423] hover:bg-[#229e1e] text-white text-xs font-extrabold shadow-ordixa-green flex items-center gap-2 transition-all self-start sm:self-auto shrink-0"
         >
-          <PlusCircle size={15} /> New Ticket
+          <PlusCircle size={16} /> New Support Ticket
         </Link>
       </div>
 

@@ -1,12 +1,24 @@
-import { Bot, ChevronDown, LogOut, Shield, Sparkles, User, UserCheck } from 'lucide-react'
+import {
+  Bell,
+  Bot,
+  Calendar,
+  ChevronDown,
+  LogOut,
+  Search,
+  Sparkles,
+  User,
+  SlidersHorizontal,
+  Zap
+} from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth.js'
 
 export default function Navbar() {
   const { user, role, switchDemoUser, demoUsers, logout } = useAuth()
   const [showRoleMenu, setShowRoleMenu] = useState(false)
   const navigate = useNavigate()
+  const location = useLocation()
 
   const handleRoleSelect = (demoUid) => {
     switchDemoUser(demoUid)
@@ -17,77 +29,95 @@ export default function Navbar() {
     else navigate('/customer')
   }
 
-  const roleColorMap = {
-    admin: 'bg-rose-100 text-rose-800 border-rose-300',
-    agent: 'bg-indigo-100 text-indigo-800 border-indigo-300',
-    customer: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+  const getPageTitle = () => {
+    const p = location.pathname
+    if (p.includes('/admin/ai-rules')) return 'AI Rules Engine & SLA Configuration'
+    if (p.includes('/admin/agents')) return 'Support Team & Agent Directory'
+    if (p.includes('/admin/analytics')) return 'Sales & Ticket Analytics Dashboard'
+    if (p.includes('/admin/tickets')) return 'All Support Tickets Queue Matrix'
+    if (p.includes('/admin')) return 'Executive Sales & Operations Command Center'
+    if (p.includes('/agent/tickets')) return 'Agent Assigned Ticket Queue'
+    if (p.includes('/agent')) return 'Support Agent Workspace'
+    if (p.includes('/customer/tickets/new')) return 'Create New Support Ticket'
+    if (p.includes('/customer/tickets')) return 'Customer Support Ticket History'
+    if (p.includes('/customer')) return 'Customer Account Dashboard'
+    return 'Ordixa Support & Analytics Desk'
   }
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 text-white px-4 md:px-8 flex items-center justify-between shadow-md">
-      {/* Brand */}
-      <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 p-0.5 shadow-lg shadow-indigo-500/20 flex items-center justify-center">
-          <div className="h-full w-full bg-slate-900 rounded-[10px] flex items-center justify-center">
-            <Sparkles className="h-5 w-5 text-indigo-400 animate-pulse" />
-          </div>
+    <header className="sticky top-0 z-30 h-20 bg-white/90 backdrop-blur-md border-b border-[#e4ebe4] px-4 md:px-7 flex items-center justify-between shadow-sm">
+      {/* Search Input Bar (Ordixa Style) */}
+      <div className="flex items-center gap-6 flex-1 max-w-xl">
+        <div className="relative w-full max-w-md hidden sm:block">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Search tickets, customers, AI rules, agents... (⌘K)"
+            className="w-full bg-[#f2f4f2] hover:bg-[#eaeeea] focus:bg-white text-xs text-slate-800 placeholder-slate-400 pl-10 pr-4 py-2.5 rounded-full border border-transparent focus:border-[#28b423] focus:outline-none transition-all shadow-inner"
+          />
         </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
-              AutoTicket AI
-            </span>
-            <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-              v1.0 Pro
-            </span>
-          </div>
-          <p className="text-xs text-slate-400 hidden sm:block">AI-Powered Support Desk & Rule Engine</p>
+        <div className="hidden lg:block text-xs font-semibold text-slate-700 truncate">
+          {getPageTitle()}
         </div>
       </div>
 
-      {/* Demo Persona Quick Switcher & User Profile */}
-      <div className="flex items-center gap-4">
-        {/* Quick Demo Selector */}
+      {/* Right Controls & User Info */}
+      <div className="flex items-center gap-3 md:gap-4">
+        {/* Date Filter Selector (Ordixa Style Pill) */}
+        <button className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#f2f4f2] hover:bg-[#eaeeea] border border-[#e4ebe4] text-xs font-semibold text-slate-700 transition-all">
+          <Calendar className="h-3.5 w-3.5 text-[#28b423]" />
+          <span>Aug 2026 - Realtime</span>
+          <ChevronDown className="h-3 w-3 text-slate-400" />
+        </button>
+
+        {/* Notification Bell */}
+        <button className="relative p-2.5 rounded-full bg-[#f2f4f2] hover:bg-[#eaeeea] text-slate-700 transition-all">
+          <Bell className="h-4 w-4" />
+          <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#28b423] ring-2 ring-white" />
+        </button>
+
+        {/* Demo Persona Switcher Dropdown */}
         <div className="relative">
           <button
             onClick={() => setShowRoleMenu(!showRoleMenu)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-xs font-medium transition-all shadow-inner"
-            title="Switch demo user persona"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#151815] hover:bg-[#202520] text-white text-xs font-semibold shadow-md transition-all"
+            title="Switch demo user role persona"
           >
-            <Bot className="h-4 w-4 text-indigo-400" />
-            <span className="hidden md:inline text-slate-300">Switch Role:</span>
-            <span className="font-semibold text-white">{user?.displayName?.split(' ')[0] || 'User'}</span>
-            <span className={`text-[10px] uppercase px-1.5 py-0.5 rounded border font-semibold ${roleColorMap[role] || 'bg-slate-700'}`}>
-              {role}
-            </span>
-            <ChevronDown className="h-3.5 w-3.5 text-slate-400 ml-1" />
+            <Zap className="h-3.5 w-3.5 text-[#28b423] fill-[#28b423]" />
+            <span className="hidden sm:inline text-slate-300">Role:</span>
+            <span className="capitalize font-bold text-white">{role}</span>
+            <ChevronDown className="h-3 w-3 text-slate-400" />
           </button>
 
           {showRoleMenu && (
-            <div className="absolute right-0 mt-2 w-72 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-              <div className="px-3 py-2 border-b border-slate-800">
-                <p className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Demo User Personas</p>
-                <p className="text-[11px] text-slate-400">Select any role to test perspectives instantly:</p>
+            <div className="absolute right-0 mt-2 w-72 bg-white border border-[#e4ebe4] rounded-2xl shadow-xl py-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="px-4 py-2 border-b border-slate-100">
+                <p className="text-xs font-bold text-slate-900 uppercase tracking-wider">Demo User Switcher</p>
+                <p className="text-[11px] text-slate-500">Switch persona to test workflows:</p>
               </div>
               <div className="py-1">
                 {demoUsers.map((u) => (
                   <button
                     key={u.uid}
                     onClick={() => handleRoleSelect(u.uid)}
-                    className={`w-full text-left px-3 py-2 flex items-center justify-between text-xs hover:bg-slate-800 transition-colors ${
-                      user?.uid === u.uid ? 'bg-indigo-950/60 text-indigo-300 font-semibold' : 'text-slate-300'
+                    className={`w-full text-left px-4 py-2.5 flex items-center justify-between text-xs hover:bg-[#f2f4f2] transition-colors ${
+                      user?.uid === u.uid ? 'bg-[#e9f8e8] font-bold text-[#1b8018]' : 'text-slate-700'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5">
-                      <img src={u.avatar} alt="" className="w-6 h-6 rounded-full object-cover border border-slate-700" />
+                    <div className="flex items-center gap-3">
+                      <img src={u.avatar} alt="" className="w-7 h-7 rounded-full object-cover border border-slate-200" />
                       <div>
-                        <div className="font-medium text-slate-200">{u.displayName}</div>
-                        <div className="text-[10px] text-slate-400">{u.email}</div>
+                        <div className="font-semibold text-slate-900">{u.displayName}</div>
+                        <div className="text-[10px] text-slate-500">{u.email}</div>
                       </div>
                     </div>
                     <span
-                      className={`text-[9px] uppercase px-1.5 py-0.5 rounded font-bold border ${
-                        roleColorMap[u.role] || 'bg-slate-700'
+                      className={`text-[9px] uppercase px-2 py-0.5 rounded-full font-extrabold ${
+                        u.role === 'admin'
+                          ? 'bg-rose-100 text-rose-700'
+                          : u.role === 'agent'
+                          ? 'bg-blue-100 text-blue-700'
+                          : 'bg-[#28b423]/15 text-[#1b8018]'
                       }`}
                     >
                       {u.role}
@@ -99,20 +129,16 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* User Avatar */}
-        <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+        {/* Profile Avatar */}
+        <div className="flex items-center gap-3 pl-2 border-l border-slate-200">
           <img
             src={user?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150'}
             alt=""
-            className="w-8 h-8 rounded-full border border-indigo-500/50 object-cover shadow"
+            className="w-9 h-9 rounded-xl object-cover border-2 border-[#28b423] shadow-sm"
           />
-          <div className="hidden lg:block text-left">
-            <div className="text-xs font-medium text-slate-200">{user?.displayName}</div>
-            <div className="text-[10px] text-slate-400 flex items-center gap-1">
-              {user?.customerType !== 'N/A' && (
-                <span className="text-amber-400 font-semibold">{user?.customerType} Tier</span>
-              )}
-            </div>
+          <div className="hidden xl:block text-left">
+            <div className="text-xs font-bold text-slate-900">{user?.displayName}</div>
+            <div className="text-[10px] text-slate-500 font-medium">{user?.email}</div>
           </div>
         </div>
       </div>

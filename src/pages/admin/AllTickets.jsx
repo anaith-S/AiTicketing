@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Ticket } from 'lucide-react'
+import { Ticket, Zap } from 'lucide-react'
 import { listTickets } from '../../services/ticketService.js'
 import TicketFilters from '../../components/tickets/TicketFilters.jsx'
 import TicketList from '../../components/tickets/TicketList.jsx'
@@ -32,13 +32,20 @@ export default function AllTickets() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-          <Ticket className="text-indigo-400" size={22} /> All Tickets Management
-        </h1>
-        <p className="text-xs text-slate-400 mt-1">
-          Global ticketing view for admins. Monitor all incoming support tickets across departments and agents.
-        </p>
+      {/* Header Banner */}
+      <div className="bg-white border border-[#e4ebe4] rounded-3xl p-6 shadow-ordixa flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e9f8e8] text-[#1b8018] text-xs font-extrabold mb-1">
+            <Zap size={14} className="fill-[#1b8018]" />
+            <span>Master Queue Control</span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+            Global Ticket Directory & Queue Matrix
+          </h1>
+          <p className="text-xs text-slate-500 font-medium">
+            Monitor and filter incoming support tickets across departments, AI priority rules, and agents.
+          </p>
+        </div>
       </div>
 
       <TicketFilters filters={filters} onChange={(f) => { setFilters(f); setPage(1) }} />

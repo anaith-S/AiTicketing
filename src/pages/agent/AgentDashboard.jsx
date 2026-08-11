@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, CheckCircle2, Clock, Inbox, ShieldAlert, Sparkles, Ticket } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Clock, Inbox, ShieldAlert, Sparkles, Ticket, Zap } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth.js'
 import { listTickets } from '../../services/ticketService.js'
 import TicketList from '../../components/tickets/TicketList.jsx'
@@ -26,43 +26,48 @@ export default function AgentDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-indigo-400 text-xs font-semibold uppercase tracking-wider">
-            <Sparkles size={14} /> Agent Command Center
+      {/* Banner */}
+      <div className="bg-white border border-[#e4ebe4] rounded-3xl p-6 shadow-ordixa flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e9f8e8] text-[#1b8018] text-xs font-extrabold mb-1">
+            <Zap size={14} className="fill-[#1b8018]" />
+            <span>Agent Workspace</span>
           </div>
-          <h1 className="text-xl font-bold text-white">Support Agent: {user?.displayName}</h1>
-          <p className="text-xs text-slate-400">
-            Review assigned tickets, evaluate AI suggested replies & reasoning, and manage SLA targets.
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+            Support Agent: {user?.displayName}
+          </h1>
+          <p className="text-xs text-slate-500 font-medium">
+            Manage assigned tickets, leverage AI reasoning suggestions, and monitor SLA compliance.
           </p>
         </div>
 
         <Link
           to="/agent/tickets"
-          className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 flex items-center gap-2 transition-all shrink-0 self-start md:self-auto"
+          className="px-5 py-3 rounded-full bg-[#28b423] hover:bg-[#229e1e] text-white text-xs font-extrabold shadow-ordixa-green flex items-center gap-2 transition-all self-start sm:self-auto shrink-0"
         >
-          <Inbox size={16} /> Open Queue Workspace
+          <Inbox size={16} /> Open Ticket Queue
         </Link>
       </div>
 
       {/* Critical SLA Alert Banner */}
       {criticalList.length > 0 && (
-        <div className="p-4 rounded-2xl bg-red-950/80 border-2 border-red-500/60 shadow-lg shadow-red-950/40 flex items-center justify-between gap-4 animate-in fade-in">
+        <div className="p-5 rounded-3xl bg-rose-50 border border-rose-200 shadow-ordixa flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <ShieldAlert className="text-red-400 animate-pulse shrink-0" size={24} />
+            <div className="w-10 h-10 rounded-2xl bg-rose-500 text-white flex items-center justify-center font-bold shrink-0">
+              <ShieldAlert size={20} />
+            </div>
             <div>
-              <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-                CRITICAL SLA ALERT ({criticalList.length} Tickets Need Urgent Action)
+              <h3 className="text-xs font-black text-rose-900 uppercase tracking-wider">
+                CRITICAL SLA ALERT ({criticalList.length} Ticket Requires Immediate Action)
               </h3>
-              <p className="text-xs text-red-200 mt-0.5">
-                AI detected critical security threats or outage events. Immediate response required within 1-hour SLA target.
+              <p className="text-xs text-rose-700 font-medium mt-0.5">
+                AI flagged a critical security vulnerability or system outage. Immediate 1-hour SLA target applies.
               </p>
             </div>
           </div>
           <Link
             to={`/agent/tickets/${criticalList[0].id}`}
-            className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shrink-0 transition-all shadow"
+            className="px-4 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shrink-0 transition-all shadow"
           >
             Review Critical Ticket
           </Link>
@@ -70,44 +75,44 @@ export default function AgentDashboard() {
       )}
 
       {/* Metrics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center gap-4">
-          <div className="h-10 w-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold">
-            <Ticket size={20} />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div className="bg-white border border-[#e4ebe4] rounded-3xl p-5 shadow-ordixa flex items-center gap-4">
+          <div className="h-12 w-12 rounded-2xl bg-[#e9f8e8] text-[#28b423] flex items-center justify-center font-bold">
+            <Ticket size={22} />
           </div>
           <div>
-            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Assigned Queue</div>
-            <div className="text-xl font-bold text-white">{tickets.length}</div>
+            <div className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Assigned Queue</div>
+            <div className="text-2xl font-black text-slate-900">{tickets.length}</div>
           </div>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center gap-4">
-          <div className="h-10 w-10 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center font-bold">
-            <ShieldAlert size={20} />
+        <div className="bg-white border border-[#e4ebe4] rounded-3xl p-5 shadow-ordixa flex items-center gap-4">
+          <div className="h-12 w-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold">
+            <ShieldAlert size={22} />
           </div>
           <div>
-            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Critical Priority</div>
-            <div className="text-xl font-bold text-red-400">{criticalList.length}</div>
+            <div className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Critical Priority</div>
+            <div className="text-2xl font-black text-rose-600">{criticalList.length}</div>
           </div>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center gap-4">
-          <div className="h-10 w-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
-            <CheckCircle2 size={20} />
+        <div className="bg-white border border-[#e4ebe4] rounded-3xl p-5 shadow-ordixa flex items-center gap-4">
+          <div className="h-12 w-12 rounded-2xl bg-[#e9f8e8] text-[#1b8018] flex items-center justify-center font-bold">
+            <CheckCircle2 size={22} />
           </div>
           <div>
-            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Resolved</div>
-            <div className="text-xl font-bold text-emerald-400">{resolvedCount}</div>
+            <div className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Resolved</div>
+            <div className="text-2xl font-black text-[#28b423]">{resolvedCount}</div>
           </div>
         </div>
       </div>
 
-      {/* Assigned Ticket Queue List */}
+      {/* Queue List */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-slate-200">Recently Assigned Work Queue</h2>
-          <Link to="/agent/tickets" className="text-xs text-indigo-400 hover:text-indigo-300 font-semibold">
-            View All Queue &rarr;
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-base font-extrabold text-slate-900">Assigned Ticket Queue</h2>
+          <Link to="/agent/tickets" className="text-xs font-bold text-[#28b423] hover:underline">
+            View Complete Queue &rarr;
           </Link>
         </div>
 

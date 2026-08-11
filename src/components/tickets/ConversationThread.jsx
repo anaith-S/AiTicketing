@@ -20,7 +20,7 @@ export default function ConversationThread({ ticketId, allowInternalNotes = fals
 
   useEffect(() => {
     loadMessages()
-    const interval = setInterval(loadMessages, 3000) // Poll every 3 seconds for instant updates
+    const interval = setInterval(loadMessages, 3000)
     return () => clearInterval(interval)
   }, [ticketId])
 
@@ -56,28 +56,29 @@ export default function ConversationThread({ ticketId, allowInternalNotes = fals
     }
   }
 
-  // Filter internal notes out for customer users
   const visibleMessages = messages.filter((m) => {
     if (role === 'customer') return !m.isInternal
     return true
   })
 
   return (
-    <div className="flex flex-col h-full bg-slate-900/50 rounded-2xl border border-slate-800 p-4">
-      {/* Thread Header */}
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-          <MessageSquare size={16} className="text-indigo-400" />
-          Conversation Stream ({visibleMessages.length} messages)
+    <div className="flex flex-col h-full bg-white rounded-3xl border border-[#e4ebe4] p-5 shadow-ordixa">
+      {/* Header */}
+      <div className="flex items-center justify-between border-b border-slate-100 pb-3.5 mb-4">
+        <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
+          <MessageSquare size={16} className="text-[#28b423]" />
+          Conversation Activity ({visibleMessages.length} messages)
         </h4>
-        <span className="text-[10px] text-slate-400 font-mono">Live Sync</span>
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e9f8e8] text-[#1b8018]">
+          Live Updates
+        </span>
       </div>
 
       {/* Message List */}
-      <div className="flex-1 overflow-y-auto space-y-4 pr-2 min-h-[280px] max-h-[500px]">
+      <div className="flex-1 overflow-y-auto space-y-4 pr-1 min-h-[280px] max-h-[500px]">
         {visibleMessages.length === 0 ? (
-          <div className="text-center py-12 text-slate-500 text-xs">
-            No messages yet. Start the conversation below.
+          <div className="text-center py-12 text-slate-400 text-xs font-medium">
+            No messages yet. Start the conversation thread below.
           </div>
         ) : (
           visibleMessages.map((m) => {
@@ -89,14 +90,14 @@ export default function ConversationThread({ ticketId, allowInternalNotes = fals
               >
                 {/* User Avatar */}
                 <div
-                  className={`w-8 h-8 rounded-full shrink-0 border flex items-center justify-center text-xs font-bold ${
+                  className={`w-9 h-9 rounded-2xl shrink-0 flex items-center justify-center text-xs font-black shadow-sm ${
                     m.isInternal
-                      ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
+                      ? 'bg-amber-100 text-amber-800 border border-amber-300'
                       : m.senderRole === 'admin'
-                      ? 'bg-rose-500/20 border-rose-500/50 text-rose-300'
+                      ? 'bg-rose-100 text-rose-800 border border-rose-300'
                       : m.senderRole === 'agent'
-                      ? 'bg-indigo-500/20 border-indigo-500/50 text-indigo-300'
-                      : 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                      ? 'bg-[#e9f8e8] text-[#1b8018] border border-[#bdf0bb]'
+                      : 'bg-blue-100 text-blue-800 border border-blue-300'
                   }`}
                 >
                   {m.senderName ? m.senderName[0].toUpperCase() : 'U'}
@@ -104,34 +105,30 @@ export default function ConversationThread({ ticketId, allowInternalNotes = fals
 
                 {/* Message Bubble */}
                 <div
-                  className={`rounded-2xl p-3.5 text-xs shadow-md space-y-1 ${
+                  className={`rounded-3xl p-4 text-xs space-y-1.5 shadow-sm ${
                     m.isInternal
-                      ? 'bg-amber-950/80 border-2 border-amber-500/50 text-amber-100'
+                      ? 'bg-amber-50 border border-amber-200 text-amber-900'
                       : isMe
-                      ? 'bg-indigo-600 text-white border border-indigo-500'
-                      : 'bg-slate-800 text-slate-200 border border-slate-700'
+                      ? 'bg-[#28b423] text-white'
+                      : 'bg-[#f2f4f2] text-slate-800 border border-slate-200'
                   }`}
                 >
-                  {/* Internal Note Banner */}
                   {m.isInternal && (
-                    <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-300 border-b border-amber-500/30 pb-1 mb-1">
-                      <Lock size={12} /> Internal Admin/Support Note (Staff Only)
+                    <div className="flex items-center gap-1.5 text-[10px] font-black uppercase text-amber-800 border-b border-amber-200 pb-1 mb-1">
+                      <Lock size={12} /> Staff Internal Note
                     </div>
                   )}
 
-                  {/* Sender Meta */}
                   <div className="flex items-center justify-between gap-4 text-[10px] opacity-80 pb-0.5">
-                    <span className="font-semibold">{m.senderName || 'User'}</span>
-                    <span className="uppercase text-[9px] font-mono px-1 rounded bg-black/20">
+                    <span className="font-extrabold">{m.senderName || 'User'}</span>
+                    <span className="uppercase text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/10">
                       {m.senderRole}
                     </span>
                   </div>
 
-                  {/* Body */}
-                  <p className="whitespace-pre-wrap leading-relaxed text-xs">{m.message}</p>
+                  <p className="whitespace-pre-wrap leading-relaxed font-medium text-xs">{m.message}</p>
 
-                  {/* Timestamp */}
-                  <div className="text-[9px] text-right opacity-60 pt-1 font-mono">
+                  <div className="text-[9px] text-right opacity-70 pt-1 font-mono">
                     {formatDate(m.createdAt)}
                   </div>
                 </div>
@@ -143,33 +140,31 @@ export default function ConversationThread({ ticketId, allowInternalNotes = fals
       </div>
 
       {/* Reply Form */}
-      <form onSubmit={handleSend} className="mt-4 pt-3 border-t border-slate-800 space-y-2">
-        {/* Toggle Mode Bar for Staff */}
+      <form onSubmit={handleSend} className="mt-4 pt-3 border-t border-slate-100 space-y-3">
         {allowInternalNotes && (
-          <div className="flex items-center gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800 text-xs">
+          <div className="flex items-center gap-2 bg-[#f2f4f2] p-1.5 rounded-full border border-slate-200 text-xs">
             <button
               type="button"
               onClick={() => setIsInternal(false)}
-              className={`flex-1 py-1 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
-                !isInternal ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
+              className={`flex-1 py-1.5 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                !isInternal ? 'bg-[#28b423] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Send size={12} /> Public Customer Reply
+              <Send size={13} /> Public Reply
             </button>
             <button
               type="button"
               onClick={() => setIsInternal(true)}
-              className={`flex-1 py-1 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
-                isInternal ? 'bg-amber-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
+              className={`flex-1 py-1.5 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                isInternal ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Lock size={12} /> Internal Staff Note
+              <Lock size={13} /> Internal Note
             </button>
           </div>
         )}
 
-        {/* Input box */}
-        <div className="relative">
+        <div className="space-y-2">
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -177,28 +172,26 @@ export default function ConversationThread({ ticketId, allowInternalNotes = fals
             placeholder={
               isInternal
                 ? 'Type an internal staff note (visible ONLY to agents & admins)...'
-                : 'Write a response to the customer...'
+                : 'Write a public response...'
             }
-            className={`w-full rounded-xl px-4 py-3 text-xs bg-slate-950 text-white placeholder-slate-500 border focus:outline-none transition-all resize-none ${
-              isInternal
-                ? 'border-amber-500/50 focus:border-amber-400'
-                : 'border-slate-800 focus:border-indigo-500'
+            className={`w-full rounded-2xl px-4 py-3 text-xs bg-[#f2f4f2] text-slate-900 placeholder-slate-400 border focus:outline-none focus:bg-white transition-all resize-none font-medium ${
+              isInternal ? 'border-amber-300 focus:border-amber-500' : 'border-slate-200 focus:border-[#28b423]'
             }`}
           />
-          <div className="mt-2 flex items-center justify-between">
-            <span className="text-[10px] text-slate-500">
-              {isInternal ? 'Private internal note' : 'Customer will receive this reply'}
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] text-slate-500 font-medium">
+              {isInternal ? 'Private internal staff note' : 'Customer will see this reply'}
             </span>
             <button
               type="submit"
               disabled={sending || !text.trim()}
-              className={`px-5 py-2 rounded-xl text-xs font-bold text-white shadow-lg flex items-center gap-2 transition-all disabled:opacity-50 ${
+              className={`px-6 py-2.5 rounded-full text-xs font-extrabold text-white shadow flex items-center gap-2 transition-all disabled:opacity-50 ${
                 isInternal
-                  ? 'bg-amber-600 hover:bg-amber-500 shadow-amber-600/20'
-                  : 'bg-indigo-600 hover:bg-indigo-500 shadow-indigo-600/20'
+                  ? 'bg-amber-600 hover:bg-amber-700'
+                  : 'bg-[#28b423] hover:bg-[#229e1e] shadow-ordixa-green'
               }`}
             >
-              <Send size={14} /> {sending ? 'Sending...' : isInternal ? 'Add Note' : 'Post Reply'}
+              <Send size={14} /> {sending ? 'Sending...' : isInternal ? 'Save Note' : 'Post Response'}
             </button>
           </div>
         </div>

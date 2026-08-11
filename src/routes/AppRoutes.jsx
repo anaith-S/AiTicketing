@@ -21,6 +21,7 @@ import AllTickets from '../pages/admin/AllTickets.jsx'
 import AIRulesPage from '../pages/admin/AIRulesPage.jsx'
 import AgentsPage from '../pages/admin/AgentsPage.jsx'
 import AnalyticsPage from '../pages/admin/AnalyticsPage.jsx'
+import TicketInfoPage from '../pages/common/TicketInfoPage.jsx'
 
 import { ROLES } from '../utils/constants.js'
 import { useAuth } from '../hooks/useAuth.js'
@@ -51,6 +52,7 @@ export default function AppRoutes() {
             <Route path="/customer/tickets/new" element={<CreateTicket />} />
             <Route path="/customer/tickets" element={<MyTickets />} />
             <Route path="/customer/tickets/:ticketId" element={<CustomerTicketDetail />} />
+            <Route path="/customer/tickets/:ticketId/info" element={<TicketInfoPage />} />
           </Route>
 
           {/* Agent */}
@@ -58,12 +60,15 @@ export default function AppRoutes() {
             <Route path="/agent" element={<AgentDashboard />} />
             <Route path="/agent/tickets" element={<AssignedTickets />} />
             <Route path="/agent/tickets/:ticketId" element={<AgentTicketDetail />} />
+            <Route path="/agent/tickets/:ticketId/info" element={<TicketInfoPage />} />
           </Route>
 
           {/* Admin */}
           <Route element={<RoleRoute allow={[ROLES.ADMIN]} />}>
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/tickets" element={<AllTickets />} />
+            <Route path="/admin/tickets/:ticketId" element={<AgentTicketDetail />} />
+            <Route path="/admin/tickets/:ticketId/info" element={<TicketInfoPage />} />
             <Route path="/admin/ai-rules" element={<AIRulesPage />} />
             <Route path="/admin/agents" element={<AgentsPage />} />
             <Route path="/admin/analytics" element={<AnalyticsPage />} />

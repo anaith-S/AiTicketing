@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BarChart3, CheckCircle, Download, ShieldAlert, Sparkles, TrendingUp } from 'lucide-react'
+import { BarChart3, CheckCircle, Download, ShieldAlert, Sparkles, TrendingUp, Zap } from 'lucide-react'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 const TREND_DATA = [
@@ -19,79 +19,89 @@ export default function AnalyticsPage() {
     setDownloading(true)
     setTimeout(() => {
       setDownloading(false)
-      alert('CSV Report Exported: support_tickets_analytics_report.csv')
+      alert('CSV Report Exported: ordixa_support_analytics_report.csv')
     }, 1000)
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Banner */}
+      <div className="bg-white border border-[#e4ebe4] rounded-3xl p-6 shadow-ordixa flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-            <BarChart3 className="text-indigo-400" size={22} /> Support Analytics & SLA Performance
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e9f8e8] text-[#1b8018] text-xs font-extrabold mb-1">
+            <Zap size={14} className="fill-[#1b8018]" />
+            <span>Operational Performance</span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+            Support Analytics & SLA Metrics
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Analyze resolution time targets, weekly volume trends, and SLA compliance metrics.
+          <p className="text-xs text-slate-500 font-medium">
+            Track SLA response time compliance, weekly volume velocity, and AI accuracy metrics.
           </p>
         </div>
 
         <button
           onClick={handleExport}
           disabled={downloading}
-          className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 flex items-center gap-2 transition-all self-start md:self-auto"
+          className="px-5 py-3 rounded-full bg-[#28b423] hover:bg-[#229e1e] text-white text-xs font-extrabold shadow-ordixa-green flex items-center gap-2 transition-all self-start sm:self-auto"
         >
-          <Download size={15} /> {downloading ? 'Exporting CSV...' : 'Export Analytics Report (.CSV)'}
+          <Download size={15} /> {downloading ? 'Exporting...' : 'Export CSV Report'}
         </button>
       </div>
 
       {/* SLA Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-1">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div className="bg-white border border-[#e4ebe4] rounded-3xl p-6 shadow-ordixa space-y-1">
+          <div className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
             Critical SLA Compliance Rate
           </div>
-          <div className="text-2xl font-black text-emerald-400">98.4%</div>
-          <p className="text-[10px] text-slate-500">Average response time: 24 mins (Target: 1 hr)</p>
+          <div className="text-3xl font-black text-[#28b423]">98.4%</div>
+          <p className="text-xs text-slate-500 font-medium pt-1">Average response time: 24 mins (Target: 1 hr)</p>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-1">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+        <div className="bg-white border border-[#e4ebe4] rounded-3xl p-6 shadow-ordixa space-y-1">
+          <div className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
             Average Resolution Time
           </div>
-          <div className="text-2xl font-black text-indigo-400">3.8 Hours</div>
-          <p className="text-[10px] text-slate-500">Across Enterprise & VIP tiers</p>
+          <div className="text-3xl font-black text-slate-900">3.8 Hours</div>
+          <p className="text-xs text-slate-500 font-medium pt-1">Across Enterprise & VIP customer tiers</p>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-1">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-            AI Auto-Classification Accuracy
+        <div className="bg-white border border-[#e4ebe4] rounded-3xl p-6 shadow-ordixa space-y-1">
+          <div className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
+            AI Classification Accuracy
           </div>
-          <div className="text-2xl font-black text-amber-400">94.2%</div>
-          <p className="text-[10px] text-slate-500">Based on agent acceptance rate</p>
+          <div className="text-3xl font-black text-blue-600">94.2%</div>
+          <p className="text-xs text-slate-500 font-medium pt-1">Based on agent verification rate</p>
         </div>
       </div>
 
       {/* Weekly Ticket Trend Chart */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+      <div className="bg-white border border-[#e4ebe4] rounded-3xl p-6 shadow-ordixa space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-            <TrendingUp size={16} className="text-indigo-400" /> Weekly Ticket Volume by Priority
+          <h3 className="text-sm font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            <TrendingUp size={18} className="text-[#28b423]" /> Weekly Ticket Volume Breakdown by Priority
           </h3>
-          <span className="text-[10px] text-slate-500 font-mono">Last 7 Days</span>
+          <span className="text-xs font-bold text-slate-400">Last 7 Days</span>
         </div>
 
-        <div className="h-72 w-full">
+        <div className="h-72 w-full pt-2">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={TREND_DATA}>
-              <XAxis dataKey="day" stroke="#64748b" tick={{ fontSize: 11 }} />
-              <YAxis stroke="#64748b" tick={{ fontSize: 11 }} />
+              <XAxis dataKey="day" stroke="#94a3b8" tick={{ fontSize: 12, fontWeight: 600 }} axisLine={false} tickLine={false} />
+              <YAxis stroke="#94a3b8" tick={{ fontSize: 12, fontWeight: 600 }} axisLine={false} tickLine={false} />
               <Tooltip
-                contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', fontSize: '12px' }}
+                contentStyle={{
+                  backgroundColor: '#151815',
+                  borderRadius: '16px',
+                  color: '#ffffff',
+                  fontSize: '12px',
+                }}
               />
               <Bar dataKey="critical" stackId="a" fill="#ef4444" radius={[0, 0, 0, 0]} />
               <Bar dataKey="high" stackId="a" fill="#f59e0b" radius={[0, 0, 0, 0]} />
               <Bar dataKey="medium" stackId="a" fill="#3b82f6" radius={[0, 0, 0, 0]} />
-              <Bar dataKey="low" stackId="a" fill="#64748b" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="low" stackId="a" fill="#28b423" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

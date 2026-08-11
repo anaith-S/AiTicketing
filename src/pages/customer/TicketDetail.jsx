@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Clock, ShieldAlert, Sparkles, UserCheck } from 'lucide-react'
+import { ArrowLeft, Clock, ShieldAlert, Sparkles, UserCheck, Zap } from 'lucide-react'
 import { getTicketById } from '../../services/ticketService.js'
 import { getRecommendation } from '../../services/aiService.js'
 import ConversationThread from '../../components/tickets/ConversationThread.jsx'
 import AIRecommendationPanel from '../../components/tickets/AIRecommendationPanel.jsx'
 import LoadingSpinner from '../../components/common/LoadingSpinner.jsx'
-import { PRIORITY_COLORS, STATUS_COLORS, STATUS_LABELS } from '../../utils/constants.js'
+import { STATUS_LABELS } from '../../utils/constants.js'
 import { formatDate } from '../../utils/formatters.js'
 
 export default function CustomerTicketDetail() {
@@ -29,13 +29,13 @@ export default function CustomerTicketDetail() {
     loadData()
   }, [ticketId])
 
-  if (loading) return <LoadingSpinner className="py-16" />
+  if (loading) return <LoadingSpinner className="py-20" />
 
   if (!ticket) {
     return (
-      <div className="p-8 text-center bg-slate-900 border border-slate-800 rounded-2xl">
-        <h2 className="text-sm font-bold text-slate-200">Ticket Not Found</h2>
-        <Link to="/customer/tickets" className="text-xs text-indigo-400 hover:underline mt-2 inline-block">
+      <div className="p-12 text-center bg-white border border-[#e4ebe4] rounded-3xl shadow-ordixa space-y-3">
+        <h2 className="text-base font-extrabold text-slate-900">Ticket Not Found</h2>
+        <Link to="/customer/tickets" className="text-xs font-bold text-[#28b423] hover:underline block">
           &larr; Back to My Tickets
         </Link>
       </div>
@@ -44,69 +44,73 @@ export default function CustomerTicketDetail() {
 
   return (
     <div className="space-y-6">
-      {/* Back button */}
-      <div>
-        <Link to="/customer/tickets" className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors font-medium">
-          <ArrowLeft size={14} /> Back to My Tickets
+      {/* Top Bar */}
+      <div className="flex items-center justify-between">
+        <Link to="/customer/tickets" className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 font-extrabold transition-colors">
+          <ArrowLeft size={15} /> Back to My Tickets
+        </Link>
+        <Link
+          to={`/customer/tickets/${ticketId}/info`}
+          className="px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-800 hover:bg-[#f2f4f2] text-xs font-extrabold shadow-sm flex items-center gap-1.5 transition-all"
+        >
+          <span>View Full Ticket Info</span>
         </Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2 Cols: Main Ticket Header & Thread */}
+        {/* Main Ticket Header & Thread */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Ticket Meta Header */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div className="bg-white border border-[#e4ebe4] rounded-3xl p-6 shadow-ordixa space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs text-slate-400 bg-slate-800 px-2.5 py-1 rounded border border-slate-700">
+                <span className="font-mono text-xs font-bold text-slate-700 bg-[#f2f4f2] px-3 py-1 rounded-full">
                   #{ticket.id}
                 </span>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800">
+                <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#e9f8e8] text-[#1b8018] border border-[#bdf0bb]">
                   {ticket.category}
                 </span>
-                <span className="text-xs text-slate-400">• {ticket.productModule || 'General'}</span>
+                <span className="text-xs text-slate-500 font-medium">• {ticket.productModule || 'General'}</span>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className={`text-xs font-extrabold uppercase px-3 py-1 rounded-full border ${STATUS_COLORS[ticket.status]}`}>
+                <span className="text-xs font-black uppercase px-3 py-1 rounded-full bg-[#e9f8e8] text-[#1b8018]">
                   {STATUS_LABELS[ticket.status] || ticket.status}
                 </span>
-                <span className={`text-xs font-extrabold uppercase px-2.5 py-1 rounded-md border ${PRIORITY_COLORS[ticket.priority]}`}>
+                <span className="text-xs font-black uppercase px-3 py-1 rounded-full bg-slate-100 text-slate-800 border border-slate-200">
                   {ticket.priority?.toUpperCase()}
                 </span>
               </div>
             </div>
 
             <div>
-              <h1 className="text-lg font-bold text-white leading-snug">{ticket.subject}</h1>
-              <p className="text-xs text-slate-300 mt-2 leading-relaxed whitespace-pre-wrap bg-slate-950 p-4 rounded-xl border border-slate-800">
+              <h1 className="text-xl font-black text-slate-900 leading-snug">{ticket.subject}</h1>
+              <div className="mt-3 text-xs text-slate-700 font-medium leading-relaxed whitespace-pre-wrap bg-[#f2f4f2] p-4 rounded-2xl border border-slate-200">
                 {ticket.description}
-              </p>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between text-xs text-slate-400 pt-1">
+            <div className="flex flex-wrap items-center justify-between text-xs text-slate-500 pt-1 font-medium">
               <span className="flex items-center gap-1.5">
-                <UserCheck size={14} className="text-indigo-400" />
-                Assigned Support Agent: <strong className="text-slate-200">{ticket.assignedAgentName || 'Unassigned Queue'}</strong>
+                <UserCheck size={15} className="text-[#28b423]" />
+                Assigned Support Agent: <strong className="text-slate-900 font-extrabold">{ticket.assignedAgentName || 'Unassigned Queue'}</strong>
               </span>
-              <span className="flex items-center gap-1.5 font-mono text-[11px]">
-                <Clock size={14} className="text-slate-500" /> Submitted {formatDate(ticket.createdAt)}
+              <span className="flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
+                <Clock size={14} /> Submitted {formatDate(ticket.createdAt)}
               </span>
             </div>
           </div>
 
-          {/* Conversation Stream */}
           <ConversationThread ticketId={ticket.id} allowInternalNotes={false} />
         </div>
 
-        {/* Right 1 Col: AI Summary & Reasoning Panel */}
+        {/* AI Summary Panel */}
         <div className="space-y-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-            <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 flex items-center gap-2">
-              <Sparkles size={14} className="text-indigo-400" /> Automated SLA Status
+          <div className="bg-white border border-[#e4ebe4] rounded-3xl p-5 shadow-ordixa space-y-2">
+            <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+              <Zap size={16} className="text-[#28b423] fill-[#28b423]" /> Automated SLA Tracking
             </h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Your ticket is prioritized under your <strong className="text-amber-400">{ticket.customerType || 'Standard'} Tier</strong> agreement.
+            <p className="text-xs text-slate-600 font-medium leading-relaxed">
+              Your ticket is prioritized under your <strong className="text-[#28b423] font-extrabold">{ticket.customerType || 'Standard'} Plan</strong> SLA agreement.
             </p>
           </div>
 
