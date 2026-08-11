@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && userRole() == 'admin';
+    }
+
+    function isAgent() {
+      return isSignedIn() && userRole() == 'agent';
+    }
+
+    function isCustomer() {
+      return isSignedIn() && userRole() == 'customer';
+    }
+
+    // --- users ---------------------------------------------------------
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAgent() || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      // Users can update their own non-role fields; only admins can change `role`.
+      allow update: if isAdmin() ||
+        (request.auth.uid == userId && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    // --- tickets ---------------------------------------------------------
+    match /tickets/{ticketId} {
+      allow read: if isAdmin() || isAgent() ||
+        (isCustomer() && resource.data.customerId == request.auth.uid);
+
+      allow create: if isCustomer() && request.resource.data.customerId == request.auth.uid;
+
+      // Customers may only ever touch their own ticket, and only to add a
+      // reply — never status/priority/category/assignment.
+      allow update: if isAdmin() || isAgent() ||
+        (isCustomer() &&
+          resource.data.customerId == request.auth.uid &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['updatedAt']));
+
+      allow delete: if isAdmin();
+
+      // --- ticket messages (threaded conversation) ------------------------
+      match /messages/{messageId} {
+        function parentTicket() {
+          return get(/databases/$(database)/documents/tickets/$(ticketId)).data;
+        }
+
+        allow read: if isAdmin() || isAgent() ||
+          (isCustomer() && parentTicket().customerId == request.auth.uid && resource.data.isInternal == false);
+
+        allow create: if isAdmin() || isAgent() ||
+          (isCustomer() &&
+            parentTicket().customerId == request.auth.uid &&
+            request.resource.data.senderId == request.auth.uid &&
+            request.resource.data.isInternal == false);
+
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    // --- AI recommendations -----------------------------------------------
+    match /aiRecommendations/{recId} {
+      allow read: if isAdmin() || isAgent() ||
+        (isCustomer() && get(/databases/$(database)/documents/tickets/$(resource.data.ticketId)).data.customerId == request.auth.uid);
+      allow write: if isAdmin() || isAgent(); // created server-side by Cloud Functions using admin SDK
+    }
+
+    // --- admin-configured AI rules ------------------------------------------
+    match /adminAIRules/{ruleId} {
+      allow read: if isAgent() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // --- activity logs (read-only from the client; written by functions) ---
+    match /activityLogs/{logId} {
+      allow read: if isAdmin() || isAgent();
+      allow write: if false;
+    }
+  }
+}
